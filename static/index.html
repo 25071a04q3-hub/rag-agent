@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Q&A</title>
+<style>
+:root{--bg:#f7f6f3;--panel:#fff;--ink:#1f1d1a;--mute:#6f6a62;--line:#e4e1da;--accent:#c4552d;--accent-ink:#fff;--user:#efece5;--ok:#2f7d4f;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--panel:#1f1e1b;--ink:#ece9e2;--mute:#9a958b;--line:#33312c;--accent:#e0714a;--accent-ink:#171614;--user:#2a2824;--ok:#5fc08a;--err:#f2867e}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex}
+aside{width:300px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px;gap:14px;overflow:auto}
+h1{font-size:17px;margin:0;letter-spacing:-.01em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:6px 0 0}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:22px 12px;text-align:center;color:var(--mute);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.drop small{display:block;margin-top:4px;font-size:12px}
+.doc{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:13px}
+.doc:hover{background:var(--bg)}
+.doc label{flex:1;min-width:0;display:flex;gap:8px;align-items:center;cursor:pointer}
+.doc .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc .k{color:var(--mute);font-size:11px}
+.doc button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
+.doc button:hover{color:var(--err)}
+.empty{color:var(--mute);font-size:13px}
+.keybox{display:flex;gap:6px}
+input[type=password]{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+.btn:hover{border-color:var(--accent)}
+.badge{font-size:12px;color:var(--mute)}
+.badge b{color:var(--ok)}.badge b.no{color:var(--err)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#log{flex:1;overflow:auto;padding:28px 0}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px}
+.msg{margin:0 0 22px}
+.msg .who{font-size:12px;color:var(--mute);margin-bottom:4px;font-weight:600}
+.msg.user .body{background:var(--user);padding:10px 14px;border-radius:14px;display:inline-block;white-space:pre-wrap}
+.body p{margin:0 0 .7em}.body ul{margin:.3em 0 .8em;padding-left:1.3em}
+.body code{background:var(--user);padding:1px 5px;border-radius:4px;font-size:.92em}
+.cite{border:0;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font:inherit;font-size:11px;font-weight:700;border-radius:5px;padding:0 5px;margin:0 1px;cursor:pointer;vertical-align:1px}
+.cite:hover{background:var(--accent);color:var(--accent-ink)}
+.srcs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:12px;padding:3px 9px;border-radius:999px;cursor:pointer}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.err{color:var(--err)}
+.hero{text-align:center;color:var(--mute);margin-top:12vh}
+.hero h2{font-size:22px;text-transform:none;letter-spacing:-.01em;color:var(--ink);margin-bottom:6px}
+.typing::after{content:"▍";animation:b 1s steps(2) infinite;color:var(--accent)}@keyframes b{50%{opacity:0}}
+form{border-top:1px solid var(--line);background:var(--panel);padding:14px 0}
+.row{display:flex;gap:10px;align-items:flex-end}
+textarea{flex:1;resize:none;max-height:160px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+textarea:focus{border-color:var(--accent)}
+.send{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}
+.send:disabled{opacity:.5;cursor:default}
+.tools{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--mute)}
+.tools a{cursor:pointer;color:var(--mute)}.tools a:hover{color:var(--ink)}
+#panel{position:fixed;top:0;right:-440px;width:420px;max-width:92vw;height:100%;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 30px #0002;transition:right .22s;padding:20px;overflow:auto;z-index:5}
+#panel.open{right:0}
+#panel h3{margin:0 0 2px;font-size:15px}#panel .loc{color:var(--mute);font-size:12px;margin-bottom:12px}
+#panel pre{white-space:pre-wrap;font:13px/1.55 ui-monospace,Consolas,monospace;background:var(--bg);padding:12px;border-radius:10px;margin:0}
+#panel .x{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+@media(max-width:760px){aside{display:none}}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Document Q&amp;A</h1>
+  <div class="drop" id="drop">Drop files here or click to upload
+    <small>PDF, Word, PowerPoint, Excel, CSV, HTML, text, code…</small>
+    <input type="file" id="file" multiple hidden>
+  </div>
+  <div id="upmsg" class="badge"></div>
+  <h2>Documents</h2>
+  <div id="docs"><div class="empty">Nothing uploaded yet.</div></div>
+  <h2>Anthropic API key</h2>
+  <div class="keybox"><input type="password" id="key" placeholder="sk-ant-…"><button class="btn" id="savekey">Save</button></div>
+  <div class="badge" id="status"></div>
+</aside>
+
+<main>
+  <div id="log"><div class="wrap" id="msgs">
+    <div class="hero" id="hero"><h2>Ask anything about your documents</h2><div>Upload files on the left, then ask a question. Answers cite their sources.</div></div>
+  </div></div>
+  <form id="form"><div class="wrap">
+    <div class="row">
+      <textarea id="q" rows="1" placeholder="Ask a question…"></textarea>
+      <button class="send" id="send">Send</button>
+    </div>
+    <div class="tools"><span id="scope">Searching all documents</span><a id="clear">Clear chat</a></div>
+  </div></form>
+</main>
+
+<div id="panel"><button class="x" id="px">×</button><h3 id="pt"></h3><div class="loc" id="pl"></div><pre id="pb"></pre></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let session=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));
+let docs=[], selected=new Set(), busy=false;
+
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function fmt(text,srcs){
+  let h=esc(text).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+  h=h.replace(/\[(\d+)\]/g,(m,n)=>srcs&&srcs[n-1]?`<button class="cite" data-n="${n}">${n}</button>`:m);
+  const blocks=h.split(/\n{2,}/).map(b=>{
+    const lines=b.split("\n");
+    if(lines.every(l=>/^\s*[-*•]\s+/.test(l)))return "<ul>"+lines.map(l=>"<li>"+l.replace(/^\s*[-*•]\s+/,"")+"</li>").join("")+"</ul>";
+    return "<p>"+lines.join("<br>")+"</p>";
+  });
+  return blocks.join("");
+}
+function addMsg(role){
+  $("#hero")?.remove();
+  const d=document.createElement("div");d.className="msg "+role;
+  d.innerHTML=`<div class="who">${role==="user"?"You":"Assistant"}</div><div class="body"></div><div class="srcs"></div>`;
+  $("#msgs").appendChild(d);scroll();return d;
+}
+const scroll=()=>{const l=$("#log");l.scrollTop=l.scrollHeight};
+
+function openSrc(s){
+  $("#pt").textContent=s.source;$("#pl").textContent=(s.loc?s.loc+" · ":"")+"relevance "+s.score;$("#pb").textContent=s.text;
+  $("#panel").classList.add("open");
+}
+$("#px").onclick=()=>$("#panel").classList.remove("open");
+$("#msgs").addEventListener("click",e=>{
+  const c=e.target.closest("[data-n]");if(!c)return;
+  const m=c.closest(".msg");openSrc(m._srcs[c.dataset.n-1]);
+});
+
+async function send(question){
+  if(busy||!question.trim())return;
+  busy=true;$("#send").disabled=true;
+  addMsg("user").querySelector(".body").textContent=question;
+  const m=addMsg("assistant"),body=m.querySelector(".body");
+  body.classList.add("typing");
+  let text="";m._srcs=[];
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question,session,sources:selected.size&&selected.size<docs.length?[...selected]:null})});
+    const reader=r.body.getReader(),dec=new TextDecoder();let buf="";
+    while(true){
+      const {value,done}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf("\n\n"))>=0){
+        const raw=buf.slice(0,i);buf=buf.slice(i+2);
+        const ev=/event: (\w+)/.exec(raw)?.[1],data=JSON.parse(raw.split("data: ")[1]||"null");
+        if(ev==="sources"){m._srcs=data;}
+        else if(ev==="token"){text+=data;body.innerHTML=fmt(text,m._srcs);scroll();}
+        else if(ev==="error"){body.innerHTML+=`<p class="err">${esc(data)}</p>`;}
+      }
+    }
+  }catch(e){body.innerHTML=`<p class="err">Connection error: ${esc(String(e))}</p>`}
+  body.classList.remove("typing");
+  const box=m.querySelector(".srcs");
+  m._srcs.forEach(s=>{const b=document.createElement("button");b.className="chip";b.dataset.n=s.n;
+    b.textContent=`${s.n} · ${s.source}${s.loc?" · "+s.loc:""}`;box.appendChild(b)});
+  busy=false;$("#send").disabled=false;$("#q").focus();scroll();
+}
+
+$("#form").onsubmit=e=>{e.preventDefault();const v=$("#q").value;$("#q").value="";autosize();send(v)};
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#form").requestSubmit()}});
+const autosize=()=>{const q=$("#q");q.style.height="auto";q.style.height=Math.min(q.scrollHeight,160)+"px"};
+$("#q").addEventListener("input",autosize);
+$("#clear").onclick=async()=>{await fetch("/api/reset/"+session,{method:"POST"});
+  $("#msgs").innerHTML='<div class="hero" id="hero"><h2>Chat cleared</h2><div>Ask a new question.</div></div>'};
+
+/* documents */
+function renderDocs(){
+  const el=$("#docs");
+  if(!docs.length){el.innerHTML='<div class="empty">Nothing uploaded yet.</div>';updScope();return}
+  el.innerHTML=docs.map(d=>`<div class="doc"><label><input type="checkbox" data-d="${esc(d.name)}" ${selected.has(d.name)?"checked":""}>
+    <span class="n" title="${esc(d.name)}">${esc(d.name)}</span><span class="k">${d.chunks}</span></label>
+    <button data-del="${esc(d.name)}" title="Remove">×</button></div>`).join("");
+  updScope();
+}
+function updScope(){
+  const n=selected.size;
+  $("#scope").textContent=!docs.length?"No documents":(n===0||n===docs.length)?"Searching all documents":`Searching ${n} of ${docs.length} documents`;
+}
+function setDocs(list,selectNew){
+  const old=new Set(docs.map(d=>d.name));
+  docs=list;
+  selected=new Set([...selected].filter(n=>docs.some(d=>d.name===n)));
+  docs.forEach(d=>{if(!old.has(d.name)||(selectNew&&selected.size===0))selected.add(d.name)});
+  renderDocs();
+}
+$("#docs").addEventListener("change",e=>{const n=e.target.dataset.d;if(!n)return;e.target.checked?selected.add(n):selected.delete(n);updScope()});
+$("#docs").addEventListener("click",async e=>{
+  const n=e.target.dataset.del;if(!n)return;
+  if(!confirm("Remove "+n+"?"))return;
+  const r=await fetch("/api/docs/"+encodeURIComponent(n),{method:"DELETE"});
+  if(r.ok)setDocs((await r.json()).docs);
+});
+async function upload(files){
+  if(!files.length)return;
+  const fd=new FormData();[...files].forEach(f=>fd.append("files",f));
+  $("#upmsg").textContent="Indexing "+files.length+" file(s)… (first time can take a minute)";
+  try{
+    const r=await fetch("/api/upload",{method:"POST",body:fd});
+    const j=await r.json();
+    setDocs(j.docs);
+    const bad=j.results.filter(x=>x.status!=="ok");
+    $("#upmsg").innerHTML=bad.length?`<span class="err">${esc(bad.map(b=>b.name+": "+b.status).join("; "))}</span>`:"✓ Ready to ask questions";
+  }catch(e){$("#upmsg").innerHTML=`<span class="err">Upload failed</span>`}
+}
+const drop=$("#drop");
+drop.onclick=()=>$("#file").click();
+$("#file").onchange=e=>{upload(e.target.files);e.target.value=""};
+["dragover","dragenter"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>upload(e.dataTransfer.files));
+
+/* key + status */
+async function loadStatus(){
+  const s=await (await fetch("/api/status")).json();
+  $("#status").innerHTML=s.has_key?`<b>● Key set</b> · ${esc(s.model)}`:`<b class="no">● No key</b> · answers show raw passages`;
+}
+$("#savekey").onclick=async()=>{
+  const k=$("#key").value.trim();if(!k)return;
+  await fetch("/api/key",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:k})});
+  $("#key").value="";loadStatus();
+};
+(async()=>{loadStatus();const d=await (await fetch("/api/docs")).json();setDocs(d,true)})();
+</script>
+</body>
+</html>

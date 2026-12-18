@@ -1,0 +1,5 @@
+venv/
+uploads/
+rag_index/
+__pycache__/
+.env

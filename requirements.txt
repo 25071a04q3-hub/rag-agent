@@ -1,0 +1,11 @@
+numpy
+pypdf
+python-docx
+python-pptx
+openpyxl
+beautifulsoup4
+anthropic
+fastapi
+uvicorn
+python-multipart
+sentence-transformers
